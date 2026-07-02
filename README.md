@@ -1,39 +1,47 @@
-# SEED EEG Psychology Demo
+﻿---
+title: SEED EEG Emotion Studio
+sdk: docker
+app_port: 7860
+colorFrom: blue
+colorTo: orange
+---
 
-一个面向演示和教学的 SEED EEG 情绪可视化项目。
+# SEED EEG Emotion Studio
 
-这个仓库把几件事情串在了一起：
+面向演示、教学与分享的 SEED EEG 情绪可视化项目。
 
-- 摄像头面部情绪识别
-- 情绪标签到 EEG 标签的映射
-- 基于训练后 CNN / 演示数据的脑电热度可视化
-- 3D 脑模型、脑区热点、电极标签与说明联动
+这个仓库把以下流程串在了一起：
 
-当前前端主界面是 `emotion-studio`，默认会展示：
+- 摄像头表情识别
+- 情绪标签映射到 EEG 情绪类别
+- 基于训练后 CNN 结果的脑电可视化信号展示
+- 3D 脑模型、脑区热点、电极标签与介绍联动
 
-- 摄像头面板
-- 情绪映射流程
-- 3D 脑模型或 2D 脑图降级方案
-- 电极标签和脑区说明
-- EEG 后端状态与情绪分布
+当前主前端位于 `server/static/emotion-studio/`，首页默认展示：
+
+- 摄像头区域
+- 情绪识别标签
+- 情绪到 EEG 的映射流程
+- 3D 脑模型与脑区标签
+- 电极标签与就地介绍卡片
 
 ## 主要功能
 
 - `FastAPI` 后端，提供脑状态、情绪说明、topomap 等接口
 - `BrainBrowser` 3D 脑模型渲染
 - `face-api.js` 摄像头表情识别
-- EEG 情绪热度图和脑区激活说明
-- 没有稳定摄像头结果时，自动退回 EEG / demo 驱动
-- 当前后端支持随机抽样 trial，前端不会一直固定在 `S1/T1`
+- EEG 脑区热度与情绪说明联动
+- 标签跟随脑模型旋转，避免旋转后错位
+- 面板内悬浮介绍卡片，尽量不依赖页面滚动
 
 ## 仓库结构
 
 - `server/app.py`
   FastAPI 入口，提供页面和 API
 - `server/static/emotion-studio/`
-  当前主前端
+  当前产品化前端
 - `server/brainbrowser_support.py`
-  BrainBrowser 资源生成和强度文件导出
+  BrainBrowser 资源生成与强度文件导出
 - `models/`
   CNN backbone、channel encoder、topomap 相关逻辑
 - `data/`
@@ -41,27 +49,21 @@
 - `train.py`
   LOSO 训练入口
 - `evaluate.py`
-  评估与混淆矩阵聚合
+  评估与汇总
 - `inference_demo.py`
   单条 trial 推理示例
-- `generate_psychology_topomaps.py`
-  生成演示用 topomap 数据
 
-## 快速开始
+## 本地快速开始
 
-### 1. 克隆方式
+### 1. 克隆
 
-这个项目的 Python 包名固定为 `hw_cnn_eeg_emotion`，所以最省事的方式是直接按这个目录名克隆：
+项目内部 Python 包名固定为 `hw_cnn_eeg_emotion`，本地最省事的方式是这样克隆：
 
 ```bash
 git clone https://github.com/Cherry-Jam1010/SEED-EEG-psy.git hw_cnn_eeg_emotion
 ```
 
-然后进入它的上一级目录运行，不要直接在仓库目录内部用 `python -m hw_cnn_eeg_emotion...`。
-
 ### 2. 安装依赖
-
-Windows 示例：
 
 ```bash
 python -m venv .venv
@@ -69,17 +71,7 @@ python -m venv .venv
 pip install -r hw_cnn_eeg_emotion\requirements.txt
 ```
 
-### 3. 生成演示用 topomap
-
-如果你没有本地完整 EEG 缓存数据，先生成一份演示用 topomap：
-
-```bash
-python -m hw_cnn_eeg_emotion.generate_psychology_topomaps
-```
-
-这一步会在 `artifacts/topomaps/` 下生成 `topomaps.json` 和对应图片。
-
-### 4. 启动服务
+### 3. 启动服务
 
 在 `hw_cnn_eeg_emotion` 的上一级目录执行：
 
@@ -93,117 +85,89 @@ uvicorn hw_cnn_eeg_emotion.server.app:app --host 127.0.0.1 --port 8142
 http://127.0.0.1:8142/
 ```
 
-## 训练与推理
+## Hugging Face 分享
 
-### 预处理缓存数据
+这个项目可以上传到 Hugging Face，并且更推荐使用 `Docker Space` 方式分享。
 
-```bash
-python -m hw_cnn_eeg_emotion.data.preprocess
-```
+原因：
 
-### LOSO 训练
+- 当前项目的包导入路径依赖 `hw_cnn_eeg_emotion`
+- Docker 可以固定运行目录和启动命令
+- 更容易保留 FastAPI 后端、静态资源、3D 脑模型与摄像头前端
 
-```bash
-python -m hw_cnn_eeg_emotion.train
-```
+这个仓库已经补好了 Hugging Face 所需的关键配置：
 
-小规模 smoke run：
+- `README.md` 顶部 Space 元数据
+- `Dockerfile`
+- `.dockerignore`
 
-```bash
-python -m hw_cnn_eeg_emotion.train --subjects 1 2 3 --epochs 3
-```
+### 推荐上传步骤
 
-### 聚合评估
+1. 在 Hugging Face 创建一个新的 `Space`
+2. 选择 `Docker`
+3. 把当前仓库内容推到该 Space 仓库，或者在网页端导入
+4. 等待构建完成
+5. 构建成功后，直接把 Space 链接分享给别人
 
-```bash
-python -m hw_cnn_eeg_emotion.evaluate
-```
+### 这个分享版会包含什么
 
-### 单条 trial 推理
+- 前端情绪演示页
+- FastAPI 接口
+- 3D 脑模型显示
+- 脑区热点与电极标签
+- 已生成的 `topomaps.json`
 
-```bash
-python -m hw_cnn_eeg_emotion.inference_demo --subject-id 1 --trial-id 1
-```
+### 这个分享版不会默认携带什么
+
+- 大体积训练权重
+- 本地完整特征缓存
+- 训练日志和实验中间产物
+
+这意味着它更偏向“可在线演示与教学分享”，而不是“完整复现实验环境”。
+
+## 分享给别人时的几种方式
+
+### 1. 直接发 GitHub 仓库
+
+适合对方需要看代码、继续开发、自己本地运行。
+
+### 2. 直接发 Hugging Face Space 链接
+
+适合对方只需要在线打开演示，不想装环境。
+
+### 3. GitHub + Hugging Face 一起发
+
+这是最推荐的方式：
+
+- GitHub 看源码
+- Hugging Face 看效果
 
 ## 数据与模型说明
 
-项目默认会寻找这些本地资源：
+仓库默认优先寻找本地这些资源：
 
 - `artifacts/seed_vii/feature_cache/de/manifest.csv`
 - `artifacts/models/loso_cnn/subject_*/best_model.pt`
 
 如果这些资源存在：
 
-- 后端会优先使用真实缓存特征和 checkpoint
-- 前端会显示真实推理结果
+- 后端优先使用真实缓存特征和 checkpoint
+- 前端可显示真实推理结果
 
 如果这些资源不存在：
 
-- 你仍然可以先生成 `artifacts/topomaps/topomaps.json`
-- 页面可以作为演示前端运行
-- 但它不等同于完整的真实训练复现
+- 系统仍可使用现有 topomap 与演示模式
+- 页面仍能作为分享版前端运行
 
-## 当前公开仓库里包含什么
-
-为了方便分享，这个公开仓库保留了：
-
-- 核心源码
-- 主前端页面
-- FastAPI 服务
-- BrainBrowser 运行所需的最小资源
-
-当前没有一起上传的大文件和本地环境产物包括：
-
-- 训练缓存
-- 模型权重
-- 临时截图
-- `__pycache__`
-- 参考项目目录
-
-这意味着：
-
-- 别人可以读代码、改前端、跑基础演示
-- 但如果要完整复现实验，需要你额外提供本地数据或训练产物
-
-## 常见问题
-
-### 为什么按 README 跑却 import 失败？
-
-最常见原因是仓库目录名不是 `hw_cnn_eeg_emotion`，或者你在仓库目录内部而不是上一级目录运行了 `python -m ...`。
-
-### 为什么页面能打开，但不是完整真实 EEG 推理？
-
-因为当前仓库默认不包含完整特征缓存和 checkpoint。它更偏向“教学演示仓库”，不是“全数据打包仓库”。
-
-### 为什么看到的是随机样本位置？
-
-当前 `/api/brain_state` 默认启用了随机抽样，这样前端展示不会一直卡在同一个 `subject / trial`。
-
-## 推荐分享方式
-
-如果你要把项目发给别人，推荐顺序是：
-
-1. 直接发 GitHub 仓库链接
-2. 在 README 里附上运行步骤
-3. 如果对方只想看效果，再补一个在线演示地址或录屏
-
-如果后续要进一步分享，我建议再补这几样：
-
-- 一份更完整的环境安装说明
-- 一份数据准备说明
-- 一个 `Dockerfile`
-- 一个 GitHub Release
-
-## 备注
-
-当前主页面入口已经指向：
+## 当前首页入口
 
 ```text
 /static/emotion-studio/index.html
 ```
 
-如果你在本地继续开发前端，优先看这几个文件：
+## 备注
 
-- `server/static/emotion-studio/index.html`
-- `server/static/emotion-studio/styles.css`
-- `server/static/emotion-studio/app.js`
+如果你后续准备把它正式长期托管到 Hugging Face，我建议下一步再补两项：
+
+- 更轻量的演示数据包整理
+- 一份单独的 `DEPLOY_HF.md`

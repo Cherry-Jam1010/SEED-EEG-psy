@@ -39,3 +39,7 @@
 - Start the frontend and confirm projected labels track correctly while rotating the brain.
 - Verify the in-stage inspector avoids the need to scroll for introductions.
 
+### Hugging Face share prep
+- Added a `Docker Space` deployment path so the project can be shared online without depending on the repo folder name.
+- Planned Docker runtime to keep the import path as `/app/hw_cnn_eeg_emotion`.
+- Planned `.dockerignore` to exclude large training artifacts while retaining the frontend, BrainBrowser runtime assets, and generated topomaps.

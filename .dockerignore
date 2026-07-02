@@ -1,0 +1,41 @@
+﻿.git
+.agents
+.idea
+.vscode
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+neurometric-main/
+
+# Large training outputs not needed for the public demo image
+artifacts/models/
+artifacts/paper_materials/
+artifacts/preprocess_smoke/
+artifacts/topomaps_smoke/
+
+# Local research files not needed in the runtime image
+paper.pdf
+paper.md
+design.md
+WORK_SUMMARY.md
+report_v2.py
+report_v3.py
+window_sweep.py
+train_v2.py
+train_weights.py
+evaluate.py
+train.py
+f01f86d3-ffe0-4def-9025-ccf87b2aa93f.png
+
+# Local temporary exports
+tmp/
+tmp_*/
+tmp_*
+
+# Keep only runtime BrainBrowser assets in the image
+brainbrowser-2.5.5/brainbrowser-2.5.5/docs/
+brainbrowser-2.5.5/brainbrowser-2.5.5/release/
+brainbrowser-2.5.5/brainbrowser-2.5.5/src/
+brainbrowser-2.5.5/brainbrowser-2.5.5/test/
+brainbrowser-2.5.5/brainbrowser-2.5.5/scripts/
