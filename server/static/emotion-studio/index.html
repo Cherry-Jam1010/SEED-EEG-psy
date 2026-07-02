@@ -1,0 +1,249 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>脑电数字平台</title>
+  <link rel="stylesheet" href="./styles.css?v=20260702d">
+  <script defer src="/brainbrowser-build/brainbrowser.min.js"></script>
+  <script defer src="./app.js?v=20260702d"></script>
+</head>
+<body>
+  <main class="studio-shell">
+    <header class="studio-hero">
+      <div>
+        <p class="hero-kicker">Camera Emotion to EEG Brain Mapping</p>
+        <h1>脑电数字平台</h1>
+        <p class="hero-text">
+          把摄像头中的面部情绪识别结果，映射成训练后的脑电情绪标签，
+          再驱动脑模型强度变化、脑区热点与电极说明，形成一个可实时演示的情绪可视化前端。
+        </p>
+      </div>
+      <div class="hero-pills">
+        <div class="hero-pill">
+          <span>当前驱动</span>
+          <strong id="brainDriveSource">EEG 模型</strong>
+        </div>
+        <div class="hero-pill">
+          <span>后端状态</span>
+          <strong id="backendPill">连接中</strong>
+        </div>
+        <div class="hero-pill">
+          <span>刷新节奏</span>
+          <strong id="pipelineRefresh">-</strong>
+        </div>
+      </div>
+    </header>
+
+    <section class="studio-grid">
+      <aside class="camera-column">
+        <article class="panel camera-panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">Camera</p>
+              <h2>摄像头情绪识别</h2>
+            </div>
+            <div class="button-row">
+              <button id="startCameraBtn" class="action-btn primary" type="button">开启摄像头</button>
+              <button id="stopCameraBtn" class="action-btn" type="button">停止</button>
+            </div>
+          </div>
+
+          <div class="camera-stage">
+            <video id="cameraVideo" autoplay muted playsinline></video>
+            <canvas id="cameraCanvas"></canvas>
+            <div class="camera-overlay" id="cameraOverlay">
+              <p id="cameraStatus">等待开启摄像头</p>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <span>面部情绪</span>
+              <strong id="cameraPrimaryEmotion">未检测</strong>
+            </article>
+            <article class="stat-card">
+              <span>识别置信度</span>
+              <strong id="cameraConfidence">-</strong>
+            </article>
+            <article class="stat-card">
+              <span>映射标签</span>
+              <strong id="pipelineMappedEmotion">-</strong>
+            </article>
+            <article class="stat-card">
+              <span>驱动状态</span>
+              <strong id="pipelineDriveMode">EEG 待命</strong>
+            </article>
+          </div>
+
+          <div class="subpanel">
+            <div class="subpanel-head">
+              <span>实时表情概率</span>
+            </div>
+            <div id="cameraProbabilityList" class="probability-list compact"></div>
+          </div>
+        </article>
+
+        <article class="panel pipeline-panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">Pipeline</p>
+              <h2>标签映射流程</h2>
+            </div>
+          </div>
+
+          <div class="pipeline-steps">
+            <div class="pipeline-step">
+              <span class="step-index">01</span>
+              <div>
+                <strong>摄像头情绪识别</strong>
+                <p id="pipelineCurrentCamera">等待面部输入</p>
+              </div>
+            </div>
+            <div class="pipeline-arrow">→</div>
+            <div class="pipeline-step">
+              <span class="step-index">02</span>
+              <div>
+                <strong>情绪标签映射</strong>
+                <p id="pipelineMappedText">尚未映射到 EEG 标签</p>
+              </div>
+            </div>
+            <div class="pipeline-arrow">→</div>
+            <div class="pipeline-step">
+              <span class="step-index">03</span>
+              <div>
+                <strong>脑电模型可视化</strong>
+                <p id="pipelineBackendEmotion">等待脑模型返回</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="subpanel">
+            <div class="subpanel-head">
+              <span>说明</span>
+            </div>
+            <p class="pipeline-note">
+              摄像头识别结果会优先驱动情绪标签，EEG 模型接口持续提供后端预测结果与脑区激活信息。
+              当摄像头没有稳定识别到人脸时，页面会自动退回到 EEG 模型驱动。
+            </p>
+          </div>
+        </article>
+      </aside>
+
+      <section class="brain-column">
+        <article class="panel brain-panel">
+          <div class="panel-head wide-head">
+            <div>
+              <p class="panel-kicker">Brain Stage</p>
+              <h2>训练后脑电模型可视化信号</h2>
+            </div>
+            <div class="emotion-headline">
+              <span id="brainActiveEmotionCn">中性</span>
+              <small id="brainActiveEmotionEn">Neutral</small>
+            </div>
+          </div>
+
+          <div class="brain-stage">
+            <div class="brain-stage-glow" id="brainStageGlow"></div>
+            <img class="brain-stage-lineart" src="/static/brain_lineart.svg" alt="脑轮廓参考图">
+            <div id="brainbrowserViewer" class="brainbrowser-viewer" aria-label="3D 脑模型显示区"></div>
+            <div class="brain-stage-inspector" id="brainStageInspector" aria-live="polite">
+              <div class="inspector-head">
+                <span id="inspectorType">电极标签</span>
+                <span id="inspectorActivation">激活值 -</span>
+              </div>
+              <strong id="inspectorTitle">Fz</strong>
+              <small id="inspectorSubtitle">前额中线电极</small>
+              <p id="inspectorSummary">旋转脑模型时，标签和说明会跟随当前视角同步更新。</p>
+            </div>
+            <div id="regionHotspots" class="region-hotspots"></div>
+            <div id="electrodeTags" class="electrode-tags"></div>
+            <div id="brainLivePill" class="brain-live-pill">EEG 模型驱动中</div>
+            <div id="viewerStatus" class="viewer-status">正在准备脑模型...</div>
+          </div>
+        </article>
+
+        <div class="brain-lower-grid">
+          <article class="panel detail-panel">
+            <div class="panel-head">
+              <div>
+                <p class="panel-kicker">Focus</p>
+                <h2>标签点说明</h2>
+              </div>
+            </div>
+
+            <div class="focus-meta">
+              <span id="focusType" class="focus-chip">电极标签</span>
+              <span id="focusActivation" class="focus-chip neutral">激活值 -</span>
+            </div>
+            <h3 id="focusTitle">Fz</h3>
+            <p id="focusSubtitle" class="focus-subtitle">前额中线电极</p>
+            <p id="focusSummary" class="focus-summary">
+              点击脑区点位或电极标签后，这里会展示对应位置的作用说明和当前情绪下的参与程度。
+            </p>
+            <p id="focusWhy" class="focus-why">
+              当前页面会把电极标签和脑区激活做关联，用来帮助说明面部情绪是如何映射到脑模型可视化上的。
+            </p>
+          </article>
+
+          <article class="panel eeg-panel">
+            <div class="panel-head">
+              <div>
+                <p class="panel-kicker">EEG Status</p>
+                <h2>后端模型结果</h2>
+              </div>
+            </div>
+
+            <div class="stats-grid eeg-stats">
+              <article class="stat-card">
+                <span>模型情绪</span>
+                <strong id="backendEmotionCn">连接中</strong>
+                <small id="backendEmotionEn">-</small>
+              </article>
+              <article class="stat-card">
+                <span>数据来源</span>
+                <strong id="dataSourceText">等待接口</strong>
+              </article>
+              <article class="stat-card">
+                <span>样本位置</span>
+                <strong id="subjectTrialText">-</strong>
+              </article>
+              <article class="stat-card">
+                <span>脑区状态</span>
+                <strong id="regionCountText">0 个热点</strong>
+              </article>
+            </div>
+
+            <div class="subpanel">
+              <div class="subpanel-head">
+                <span>EEG 情绪分布</span>
+              </div>
+              <div id="eegProbabilityList" class="probability-list"></div>
+            </div>
+
+            <div class="subpanel">
+              <div class="subpanel-head">
+                <span>当前解释</span>
+              </div>
+              <p id="backendNote" class="backend-note">
+                正在等待后端返回 EEG 情绪说明。
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <section class="panel palette-panel">
+      <div class="panel-head">
+        <div>
+          <p class="panel-kicker">Emotion Labels</p>
+          <h2>情绪标签与颜色映射</h2>
+        </div>
+      </div>
+      <div id="emotionPalette" class="emotion-palette"></div>
+    </section>
+  </main>
+</body>
+</html>
+

@@ -1,0 +1,128 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SEED 情绪脑区演示</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script defer src="/static/app_simplified.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <p class="eyebrow">SEED EEG Emotion Brain Map</p>
+      <h1>情绪脑区演示</h1>
+      <p class="hero-text">
+        页面只保留一个可视化脑图。不同情绪会驱动不同主色，脑区点可点击展开卡片，
+        用来说明当前区域状态、激活原因，以及后续接入 CNN 时的实时刷新结果。
+      </p>
+      <div class="hero-meta">
+        <span class="meta-pill">当前情绪 <strong id="currentEmotionCn">加载中</strong><span id="currentEmotionEn" class="meta-sub">-</span></span>
+        <span class="meta-pill">推理后端 <strong id="backendPill">-</strong></span>
+        <span class="meta-pill">刷新频率 <strong id="refreshPill">-</strong></span>
+      </div>
+    </header>
+
+    <section class="brain-showcase">
+      <div class="brain-shell">
+        <div class="brain-copy">
+          <p class="brain-kicker">Emotion Overlay</p>
+          <h2 id="emotionHeadline">脑区状态同步中</h2>
+          <p id="emotionNote">
+            系统会持续刷新当前情绪下的脑区状态。后续接入新的 CNN 时，只需要更新接口输出，
+            前端会保持同样的刷新结构。
+          </p>
+        </div>
+
+        <div class="brain-viewport">
+          <div class="brain-aura" id="brainAura"></div>
+          <div class="brain-stage-art" id="brainStageArt">
+            <img class="brain-base-image" src="/static/brain_reference.png" alt="脑线稿背景" />
+            <svg
+              class="brain-overlay-svg"
+              viewBox="0 0 100 100"
+              role="img"
+              aria-label="情绪脑区着色图"
+            >
+              <path class="brain-region" data-region-id="left_frontal" d="M22 17 C27 13 35 13 40 16 C43 20 43 28 39 33 C34 37 28 36 23 32 C20 28 19 22 22 17 Z" />
+              <path class="brain-region" data-region-id="mid_frontal" d="M41 10 C46 7 54 7 59 10 C62 14 62 21 58 25 C54 28 46 28 42 25 C39 21 39 14 41 10 Z" />
+              <path class="brain-region" data-region-id="right_frontal" d="M60 16 C65 13 73 13 78 17 C81 22 80 28 77 32 C72 36 66 37 61 33 C57 28 57 20 60 16 Z" />
+              <path class="brain-region" data-region-id="central" d="M28 30 C35 26 47 25 59 27 C67 30 72 37 72 46 C72 54 67 60 60 64 C50 67 39 67 31 62 C25 56 23 47 28 30 Z" />
+              <path class="brain-region" data-region-id="parietal" d="M30 56 C37 52 48 51 59 53 C67 56 71 62 70 70 C68 76 62 81 54 84 C45 85 37 83 31 78 C27 73 26 63 30 56 Z" />
+              <path class="brain-region" data-region-id="occipital" d="M38 79 C43 76 49 75 55 76 C59 78 61 82 60 86 C57 90 53 92 48 92 C43 91 39 89 37 85 C36 83 36 81 38 79 Z" />
+            </svg>
+
+            <div class="hotspot-layer" id="hotspotLayer"></div>
+
+            <article class="region-card" id="regionCard" hidden>
+              <div class="region-card-head">
+                <div>
+                  <span class="card-kicker" id="regionState">-</span>
+                  <h2 id="regionTitle">-</h2>
+                </div>
+                <button id="closeCardBtn" class="close-btn" type="button">收起</button>
+              </div>
+              <p class="card-line"><strong>脑区：</strong><span id="regionNameText">-</span></p>
+              <p class="card-line"><strong>激活值：</strong><span id="regionActivation">-</span></p>
+              <p class="card-line"><strong>当前状态：</strong><span id="regionSummary">-</span></p>
+              <p class="card-line"><strong>为什么会这样：</strong><span id="regionWhy">-</span></p>
+            </article>
+          </div>
+
+          <div class="viewer-status" id="viewerStatus">正在连接脑区状态接口...</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="emotion-section">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Emotion Palette</p>
+          <h2>七类情绪颜色</h2>
+        </div>
+        <p class="section-text">
+          颜色代表当前情绪主题，明暗代表该区域的参与程度。点击脑区点位即可查看解释卡片。
+        </p>
+      </div>
+
+      <div class="emotion-grid" id="emotionGrid">
+        <div class="emotion-item" data-emotion-id="0">
+          <span class="emotion-dot" style="--dot-color: #d1495b;"></span>
+          <span class="emotion-name">愤怒</span>
+          <span class="emotion-en">Anger</span>
+        </div>
+        <div class="emotion-item" data-emotion-id="1">
+          <span class="emotion-dot" style="--dot-color: #c97a2b;"></span>
+          <span class="emotion-name">厌恶</span>
+          <span class="emotion-en">Disgust</span>
+        </div>
+        <div class="emotion-item" data-emotion-id="2">
+          <span class="emotion-dot" style="--dot-color: #5f6ad4;"></span>
+          <span class="emotion-name">恐惧</span>
+          <span class="emotion-en">Fear</span>
+        </div>
+        <div class="emotion-item" data-emotion-id="3">
+          <span class="emotion-dot" style="--dot-color: #f3b83d;"></span>
+          <span class="emotion-name">高兴</span>
+          <span class="emotion-en">Happy</span>
+        </div>
+        <div class="emotion-item" data-emotion-id="4">
+          <span class="emotion-dot" style="--dot-color: #6aaed6;"></span>
+          <span class="emotion-name">中性</span>
+          <span class="emotion-en">Neutral</span>
+        </div>
+        <div class="emotion-item" data-emotion-id="5">
+          <span class="emotion-dot" style="--dot-color: #55758f;"></span>
+          <span class="emotion-name">悲伤</span>
+          <span class="emotion-en">Sad</span>
+        </div>
+        <div class="emotion-item" data-emotion-id="6">
+          <span class="emotion-dot" style="--dot-color: #f08a4b;"></span>
+          <span class="emotion-name">惊讶</span>
+          <span class="emotion-en">Surprise</span>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
